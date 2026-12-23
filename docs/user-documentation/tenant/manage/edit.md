@@ -80,6 +80,7 @@ The card shows which defaults are in use. **Using User Defaults** means the tena
 | Remove manager | Clears the user's manager, so they drop out of the organisational chart in Teams and Outlook. |
 | Hide from Global Address List                 | Hides the mailbox so it no longer appears in address lists.                                                              |
 | Remove Licenses                               | Removes all licences assigned to the user.                                                                               |
+| Decrease the removed licences in Sherweb      | Schedules a decrease of one in Sherweb for each licence removed, just after the subscription next renews. Shown when the Sherweb integration is enabled, and only applies when **Remove Licenses** is also on. |
 | Cancel all calendar invites                   | Cancels meetings the user organised so attendees are not left with orphaned invitations.                                 |
 | Revoke all sessions                           | Invalidates existing sign-in sessions and refresh tokens, signing the user out everywhere.                               |
 | Remove users mailbox permissions              | Removes the permissions the user held over other mailboxes.                                                              |

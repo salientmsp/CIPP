@@ -50,6 +50,19 @@ export const CippWizardOffboarding = (props) => {
     refetchOnReconnect: false,
   })
 
+  const sherwebDecrease = useWatch({ control: formControl.control, name: 'SherwebDecrease' })
+  const sherwebEnabled = integrationSettings?.data?.Sherweb?.Enabled === true
+  // Keep a saved default visible when the integration settings cannot be read
+  const showSherwebDecrease =
+    sherwebEnabled || (!integrationSettings.isSuccess && sherwebDecrease === true)
+
+  // A saved default must not run hidden once the Sherweb integration is turned off
+  useEffect(() => {
+    if (integrationSettings.isSuccess && !sherwebEnabled && sherwebDecrease) {
+      formControl.setValue('SherwebDecrease', false)
+    }
+  }, [integrationSettings.isSuccess, sherwebEnabled, sherwebDecrease, formControl])
+
   // Warn unless "Send to integration" is confirmed on (no answer without AppSettings.Read).
   const notificationSettings = ApiGetCall({
     url: '/api/ListNotificationConfig',
@@ -368,7 +381,7 @@ export const CippWizardOffboarding = (props) => {
                 formControl={formControl}
                 disabled={!!deleteUser}
               />
-              {integrationSettings?.data?.Sherweb?.Enabled === true && (
+              {showSherwebDecrease && (
                 <CippFormCondition
                   formControl={formControl}
                   field="RemoveLicenses"

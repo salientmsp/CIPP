@@ -4,6 +4,7 @@ import { Box, Chip, Typography } from '@mui/material'
 import { useWatch } from 'react-hook-form'
 import { Grid } from '@mui/system'
 import { CippOneDriveCopyAlert, CippOneDriveCopyLibraryPicker } from './CippOneDriveCopyLibraryPicker'
+import { ApiGetCall } from '../../api/ApiCall'
 
 export const CippOffboardingDefaultSettings = (props) => {
   // tenantFilter is only passed by the tenant editors: a document library belongs to one tenant.
@@ -11,6 +12,13 @@ export const CippOffboardingDefaultSettings = (props) => {
   const defaultLibrary = useWatch({
     control: formControl.control,
     name: 'offboardingDefaults.OneDriveCopyLibrary.library',
+  })
+
+  const integrationSettings = ApiGetCall({
+    url: '/api/ListExtensionsConfig',
+    queryKey: 'ListExtensionsConfig',
+    refetchOnMount: false,
+    refetchOnReconnect: false,
   })
 
   const getSourceChip = () => {
@@ -117,6 +125,20 @@ export const CippOffboardingDefaultSettings = (props) => {
               />
             ),
           },
+          ...(integrationSettings?.data?.Sherweb?.Enabled === true
+            ? [
+                {
+                  label: 'Decrease the removed licences in Sherweb (needs Remove Licenses)',
+                  value: (
+                    <CippFormComponent
+                      type="switch"
+                      name="offboardingDefaults.SherwebDecrease"
+                      formControl={formControl}
+                    />
+                  ),
+                },
+              ]
+            : []),
           {
             label: 'Cancel all calendar invites',
             value: (
