@@ -40,7 +40,7 @@ import { CippWizardOffboarding } from '../../src/components/CippWizard/CippWizar
 import { CippWizardConfirmation } from '../../src/components/CippWizard/CippWizardConfirmation'
 
 const TENANT = 'testdomain.com'
-const server = { defaults: null, submitted: null }
+const server = { defaults: null, submitted: null, sherweb: false }
 
 const answer = (url) => {
   if (url.startsWith('/api/ListTenantDetails')) {
@@ -62,6 +62,9 @@ const answer = (url) => {
         offboardingDefaults: JSON.parse(server.defaults),
       },
     ]
+  }
+  if (url.startsWith('/api/ListExtensionsConfig')) {
+    return { Sherweb: { Enabled: server.sherweb } }
   }
   if (url.startsWith('/api/ListTenantGroups')) return { Results: [] }
   return []
@@ -152,6 +155,7 @@ describe('Tenant offboarding defaults, from Edit Tenant to the submitted offboar
     vi.clearAllMocks()
     server.defaults = null
     server.submitted = null
+    server.sherweb = false
     axios.get.mockImplementation(async (url) => {
       const data = answer(url)
       // Slow enough that a cached tenant list is on screen before its refetch answers
@@ -301,5 +305,64 @@ describe('Tenant offboarding defaults, from Edit Tenant to the submitted offboar
     expect(screen.getByText(/Save Changes to remove/)).toBeInTheDocument()
     await save(user)
     expect(await screen.findByText('Using User Defaults')).toBeInTheDocument()
+  })
+
+  it('submits the Sherweb decrease when it is saved as a tenant default', async () => {
+    const user = userEvent.setup()
+    server.sherweb = true
+    start({})
+    await openEditor()
+    await waitFor(() => expect(toggle('SherwebDecrease')).toBeInTheDocument())
+    await user.click(toggle('RemoveLicenses'))
+    await user.click(toggle('SherwebDecrease'))
+    await save(user)
+    expect(JSON.parse(server.defaults)).toMatchObject({ SherwebDecrease: true })
+    await openWizard(user)
+    await submitWizard(user)
+    expect(server.submitted).toMatchObject({
+      RemoveLicenses: true,
+      SherwebDecrease: true,
+    })
+  })
+
+  it('submits the Sherweb decrease from the user defaults', async () => {
+    const user = userEvent.setup()
+    server.sherweb = true
+    start({ RemoveLicenses: true, SherwebDecrease: true })
+    await openWizard(user)
+    await submitWizard(user)
+    expect(server.submitted.SherwebDecrease).toBe(true)
+  })
+
+  it('does not submit a user default Sherweb decrease when the tenant defaults leave it off', async () => {
+    const user = userEvent.setup()
+    server.sherweb = true
+    server.defaults = JSON.stringify({ RemoveLicenses: true })
+    start({ RemoveLicenses: true, SherwebDecrease: true })
+    await openWizard(user)
+    await submitWizard(user)
+    expect(server.submitted.RemoveLicenses).toBe(true)
+    expect(server.submitted.SherwebDecrease).not.toBe(true)
+  })
+
+  it('hides the Sherweb default and does not submit it when Sherweb is disabled', async () => {
+    const user = userEvent.setup()
+    server.defaults = JSON.stringify({
+      RemoveLicenses: true,
+      SherwebDecrease: true,
+    })
+    start({})
+    await openEditor()
+    expect(toggle('SherwebDecrease')).toBeNull()
+    await openWizard(user)
+    await waitFor(() =>
+      expect(axios.get).toHaveBeenCalledWith(
+        '/api/ListExtensionsConfig',
+        expect.anything()
+      )
+    )
+    await submitWizard(user)
+    expect(server.submitted.RemoveLicenses).toBe(true)
+    expect(server.submitted.SherwebDecrease).not.toBe(true)
   })
 })

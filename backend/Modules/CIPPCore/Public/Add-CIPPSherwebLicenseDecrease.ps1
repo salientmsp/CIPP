@@ -24,6 +24,14 @@ function Add-CIPPSherwebLicenseDecrease {
     )
 
     try {
+        $ConfigTable = Get-CIPPTable -TableName Extensionsconfig
+        $SherwebConfig = ((Get-CIPPAzDataTableEntity @ConfigTable).config | ConvertFrom-Json).Sherweb
+        # A saved default or a scheduled offboarding can still ask for this after the integration is turned off.
+        if ($SherwebConfig.Enabled -ne $true) {
+            $Message = "Skipped Sherweb licence decreases for $($Username): the Sherweb integration is not enabled."
+            Write-LogMessage -headers $Headers -API $APIName -tenant $TenantFilter -message $Message -sev Warning
+            return $Message
+        }
         $User = New-GraphGetRequest -uri "https://graph.microsoft.com/beta/users/$($UserID)?`$select=licenseAssignmentStates" -tenantid $TenantFilter
         $SkuIds = @(($User.licenseAssignmentStates | Where-Object { $_.state -eq 'Active' -and $_.skuId -notin $KeepLicenses }).skuId | Select-Object -Unique)
         if ($SkuIds.Count -eq 0) {
@@ -67,8 +75,7 @@ function Add-CIPPSherwebLicenseDecrease {
         $Subscription = $Candidates[0]
         if ($Candidates.Count -gt 1) {
             if (-not $TermPreference) {
-                $ConfigTable = Get-CIPPTable -TableName Extensionsconfig
-                $TermPreference = [string]((Get-CIPPAzDataTableEntity @ConfigTable).config | ConvertFrom-Json).Sherweb.DecreaseTermPreference.value
+                $TermPreference = [string]$SherwebConfig.DecreaseTermPreference.value
                 if (-not $TermPreference) { $TermPreference = 'Monthly' }
             }
             # The preferred term first, then the earliest renewal.
