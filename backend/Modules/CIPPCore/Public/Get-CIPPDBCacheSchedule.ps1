@@ -45,6 +45,8 @@ function Get-CIPPDBCacheSchedule {
                 'CrossTenantPartners'
                 'DefaultAppManagementPolicy'
                 'ActivityBasedTimeoutPolicy'
+                'GroupLifecyclePolicy'
+                'EntraUxSettings'
                 'Settings'
                 'SecureScore'
                 'PIMSettings'
@@ -68,6 +70,7 @@ function Get-CIPPDBCacheSchedule {
                 'PermissionGrantPolicies'
                 'CopilotAdminSettings'
                 'CopilotPolicySettings'
+                'CopilotAIProviders'
                 'CopilotSpendingPolicies'
                 'SelfServicePurchaseProducts'
                 'IntegratedApps'
@@ -101,6 +104,7 @@ function Get-CIPPDBCacheSchedule {
                 'ExoTenantAllowBlockList'
                 'ExoInboundConnector'
                 'ExoProtectionAlert'
+                'ExoEmailTenantSettings'
                 'OwaMailboxPolicy'
                 'ReportSubmissionPolicy'
                 'ReportSubmissionRule'
@@ -169,6 +173,7 @@ function Get-CIPPDBCacheSchedule {
                 'RoleAssignmentScheduleInstances'
                 'RoleManagementPolicies'
                 'PIMGroupEligibilitySchedules'
+                'AccessReviewDefinitions'
             )
         }
         Intune                          = @{
@@ -189,6 +194,7 @@ function Get-CIPPDBCacheSchedule {
                 'DeviceEnrollmentConfigurations'
                 'IntuneDeviceManagementSettings'
                 'IntuneDataProcessorOnboarding'
+                'IntuneRemoteAssistanceSettings'
                 'IntuneBrandingProfile'
                 'ManagedDeviceCleanupRules'
                 'DetectedApps'
@@ -223,6 +229,7 @@ function Get-CIPPDBCacheSchedule {
                 'ExoSafeAttachmentPolicies'
                 'ExoAtpPolicyForO365'
                 'ExoTeamsProtectionPolicy'
+                'ExoTeamsProtectionPolicyRule'
             )
         }
         SharePoint                       = @{
@@ -242,12 +249,16 @@ function Get-CIPPDBCacheSchedule {
             License = 'Teams'
             Types   = @(
                 'CsTeamsMeetingPolicy'
+                'CsTeamsCallingPolicy'
                 'CsTeamsClientConfiguration'
                 'CsExternalAccessPolicy'
                 'CsTenantFederationConfiguration'
                 'CsTeamsMessagingPolicy'
                 'CsTeamsFilesPolicy'
                 'CsTeamsMessagingConfiguration'
+                'CsTeamsGuestCallingConfiguration'
+                'CsTeamsGuestMeetingConfiguration'
+                'CsTeamsGuestMessagingConfiguration'
                 'CsTeamsAppPermissionPolicy'
                 'Teams'
                 'TeamsActivity'

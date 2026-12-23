@@ -71,6 +71,12 @@ Both properties offer a picker of the error codes and names Microsoft publishes,
 
 For what each code means, see Microsoft's [AADSTS error code reference](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes). The full list of sign-in record properties is in Microsoft's [Azure Active Directory STS logon schema](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema#azure-active-directory-secure-token-service-sts-logon-schema).
 
+#### Alerting on changes to a specific user
+
+In Azure AD records, `UserKey` and `CIPPUserKey` name whoever made the change, not the account it was made to. To alert when something happens to a particular account, such as a break glass account being deleted or removed from a role, use `CIPPTargetUser`. It holds the UPN of the user the change was made to, including for deleted users. Use `CIPPTargetUser` `In` with one or more UPNs, for example `CIPPTargetUser` `In` `breakglass@contoso.com`.
+
+The presets that start with **A specific user** (added to or removed from a role, deleted, sessions revoked, MFA disabled, password reset, Temporary Access Pass created) include this condition. Enter the accounts to watch before saving.
+
 #### Leaving out Microsoft apps
 
 When a service principal is created, the record says which tenant owns the app. CIPP sets `CIPPMicrosoftApp` to `true` when that owner is Microsoft, so `CIPPMicrosoftApp` `Not Equals to` `true` leaves out the Microsoft apps that tenants add on their own as services are enabled. The **A service principal has been created** preset includes this condition, and `ResultStatus` `Not Equals to` `Failure` so attempts that failed and created nothing are left out too. Alerts created from the preset before these were added need the conditions added by hand.
@@ -182,6 +188,10 @@ The **Alert on Rogue Apps detected** alert checks tenants against a list of know
 
 {% hint style="info" %}
 The **Alert on presence of specific app ids** alert reports any service principal in the tenant whose application id is on the list you configure. It comes pre-filled with the ConnectWise Cloud Management application ids named in the ConnectWise breach disclosure, and you can add or remove any application (client) id. Pair it with **Alert on newly added service principal credentials**, which reports every secret or certificate added to a service principal in the last six days by default, so a credential planted on a vendor's multi-tenant app is caught even when the app itself is expected.
+{% endhint %}
+
+{% hint style="info" %}
+The **Alert on users who rely on SMS or voice MFA with no telephony provider** alert reports enabled member accounts whose only second factor is SMS or voice, in tenants where no SMS or voice provider is live. Microsoft stops delivering these codes itself on 1 February 2027. Turn on the switch to also include users who have other methods but still default to SMS or voice. It reads the [MFA Report](../../../identity/reports/mfa-report.md "mention") cache, so sync that report first.
 {% endhint %}
 
 {% hint style="warning" %}

@@ -31,7 +31,7 @@ Any detail the instance cannot report is shown as **Unknown**. The version numbe
 The frontend and backend are versioned and deployed separately, so it is normal to see one flagged as out of date while the other is current during an upgrade. Both should match once the upgrade completes.
 {% endhint %}
 
-## Password Style
+## Password Configuration
 
 Shows the password generation settings currently in effect, displayed as a chip summarising the type and length.
 
@@ -40,7 +40,7 @@ Shows the password generation settings currently in effect, displayed as a chip 
 | Classic    | A randomised string of letters, numbers and symbols, sized by character count. The default is 14 characters.                                                  |
 | Passphrase | Several random words joined by a separator, sized by word count. The default is 4 words. Passphrases are usually easier for end users to read out and retype. |
 
-Selecting **Configure** opens the [password-config.md](password-config.md "mention") page, where the type, length, character sets and separator are set.
+Selecting **Configure** opens the [password-config.md](password-config.md "mention") page, where the type, length, character sets, and separator are set, along with which task notifications may include passwords.
 
 {% hint style="warning" %}
 If the card shows an error instead of the current setting, CIPP could not read the stored configuration. Open the configuration page and save the settings again to restore it.
@@ -187,7 +187,6 @@ The remaining application settings are grouped on their own tabs.
 | [branding.md](branding.md "mention")                 | Customises the logo and brand colour applied to generated reports and documents. |
 | [permissions.md](permissions.md "mention")           | Reviews and repairs the permissions held by the CIPP service principal.          |
 | [tenants.md](tenants.md "mention")                   | Manages which tenants CIPP sees, including exclusions and refresh.               |
-| [backend.md](backend.md "mention")                   | Provides direct links into the underlying Azure resources for your instance.     |
 | [notifications.md](notifications.md "mention")       | Configures where CIPP sends alerts, including email and webhook destinations.    |
 | [partner-webhooks.md](partner-webhooks.md "mention") | Sets up partner webhooks so new tenants are onboarded automatically.             |
 | [licenses.md](licenses.md "mention")                 | Manages licence exclusions used across reporting and alerting.                   |
