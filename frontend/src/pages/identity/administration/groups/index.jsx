@@ -10,6 +10,7 @@ import { useCippReportDB } from '../../../../components/CippComponents/CippRepor
 import { getRowTenant } from '../../../../utils/resolve-row-templates'
 import { CippAddGroupDrawer } from '../../../../components/CippComponents/CippAddGroupDrawer'
 import { isMultiTenant, tenantScope } from '../../../../utils/tenant-selection'
+import { useAudienceGroups } from '../../../../hooks/use-audience-groups'
 import {
   oneDriveShortcutDefaults,
   oneDriveShortcutFields,
@@ -19,6 +20,26 @@ const Page = () => {
   const pageTitle = 'Groups'
   // Microsoft retires memberOf in dynamic membership rules (Nov 3 2026, Mar 31 2027 with ID Governance)
   const filterList = [
+    {
+      filterName: 'Dynamic Membership',
+      value: [{ id: 'dynamicGroupBool', value: 'Yes' }],
+      type: 'column',
+    },
+    {
+      filterName: 'Synced from AD',
+      value: [{ id: 'onPremisesSyncEnabled', value: 'Yes' }],
+      type: 'column',
+    },
+    {
+      filterName: 'Teams Enabled',
+      value: [{ id: 'teamsEnabled', value: 'Yes' }],
+      type: 'column',
+    },
+    {
+      filterName: 'No Owner',
+      value: [{ id: 'hasOwner', value: 'No' }],
+      type: 'column',
+    },
     {
       filterName: 'MemberOf rules (retiring)',
       value: [{ id: 'membershipRule', value: 'memberOf', filterFn: 'contains' }],
@@ -31,6 +52,7 @@ const Page = () => {
     },
   ]
   const { currentTenant } = useSettings()
+  const audienceGroups = useAudienceGroups(currentTenant)
   const tenantQuery =
     isMultiTenant(currentTenant) ? '[Tenant]' : currentTenant
   const nestedTenantQuery =
@@ -603,6 +625,7 @@ const Page = () => {
           reportDB.useReportDB ? reportDB.resolvedQueryKey : `groups-${currentTenant}`
         }
         actions={actions}
+        dataTransform={audienceGroups.markGroups}
         filters={filterList}
         offCanvas={offCanvas}
         rowOpen={{
@@ -613,6 +636,7 @@ const Page = () => {
           ...reportDB.cacheColumns,
           ...(reportDB.isAllTenants && reportDB.useReportDB ? ['Tenant'] : []),
           'displayName',
+          'audience',
           'description',
           'mail',
           'mailEnabled',

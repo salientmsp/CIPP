@@ -221,6 +221,7 @@ const StagePanel = ({
   onConditionCountChange,
   variableOptions,
   groupOptions,
+  manualRunsOnly,
 }) => {
   const formControl = useForm({
     mode: 'onBlur',
@@ -385,7 +386,7 @@ const StagePanel = ({
   })
   const searchLower = searchQuery.trim().toLowerCase()
   const visibleStandards = stageStandards.map(({ instanceKey, standard }, index) => {
-    const remediate = Boolean(remediateValues?.[index])
+    const remediate = Boolean((standard.remediate || standard.package) && remediateValues?.[index])
     const matchesSearch =
       !searchLower ||
       [standard.label, standard.helpText, standard.cat, ...(standard.tag ?? []), ...(standard.appliesToTest ?? [])]
@@ -776,6 +777,12 @@ const StagePanel = ({
         )}
 
         <Divider />
+        {manualRunsOnly && (
+          <Alert severity="warning">
+            Scheduled runs are off for this baseline. Drift is only checked, and standards set to
+            auto-remediate are only fixed, when someone runs the baseline.
+          </Alert>
+        )}
         <Stack direction="row" spacing={2} sx={{
           alignItems: "center"
         }}>
@@ -903,6 +910,7 @@ const StagePanel = ({
                 moveTargets={moveTargets(instanceKey)}
                 onMove={handleMoveStandard}
                 onCopy={handleCopyStandard}
+                manualRunsOnly={manualRunsOnly}
                 otherBaseline={
                   otherBaseline && {
                     blockedReason: otherBaseline.blockedReason,
@@ -2006,6 +2014,7 @@ const Page = () => {
                     onConditionCountChange={handleConditionCountChange}
                     variableOptions={variableOptions}
                     groupOptions={groupOptions}
+                    manualRunsOnly={watchForm?.disableScheduledRuns === true}
                   />
                 ))}
               </CardContent>

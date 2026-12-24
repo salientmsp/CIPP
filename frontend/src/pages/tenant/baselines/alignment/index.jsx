@@ -45,7 +45,7 @@ import { CippTablePage } from '../../../../components/CippComponents/CippTablePa
 import { CippDataTable } from '../../../../components/CippTable/CippDataTable'
 import {
   CippBaselineRunTracker,
-  trackBaselineRun,
+  baselineRunTracking,
 } from '../../../../components/CippBaselines/CippBaselineRunTracker'
 import { CippHead } from '../../../../components/CippComponents/CippHead'
 import { CippInfoBar } from '../../../../components/CippCards/CippInfoBar'
@@ -904,8 +904,22 @@ const Page = () => {
     catalog.find((entry) => entry.name === `${standardName}`.split('#')[0])
   const supportsPathDeletion = (standardName) =>
     !!findDefinition(standardName)?.delete
+  // Standards CIPP can only report on, such as a record that has to be added in the portal. Shown while the catalog loads.
+  const canRemediate = (standardName) => {
+    const definition = findDefinition(standardName)
+    return !definition || Boolean(definition.remediate)
+  }
   const baselines = baselinesApi.data ?? []
   const baselineList = Array.isArray(baselines) ? baselines : [baselines]
+  // Tiers carry the baseline name, rollout cards its id.
+  const manualOnlyBaselines = new Set(
+    baselineList.filter((b) => b?.disableScheduledRuns).flatMap((b) => [b.GUID, b.templateName])
+  )
+  const manualOnlyChip = (
+    <Tooltip title="Scheduled runs are off for this baseline: drift is only checked and fixed when someone runs it">
+      <Chip variant="outlined" size="small" color="warning" label="Manual runs only" />
+    </Tooltip>
+  )
   const baselineOptions = [
     { label: 'All baselines', value: 'all' },
     ...baselineList.map((baseline) => ({
@@ -1099,7 +1113,7 @@ const Page = () => {
       label: 'Compare Now',
       type: 'POST',
       url: '/api/ExecBaselineRun',
-      onSuccess: trackBaselineRun,
+      ...baselineRunTracking,
       icon: <CippIcons.Compare />,
       color: 'info',
       data: {
@@ -1120,7 +1134,7 @@ const Page = () => {
       label: 'Remediate Now',
       type: 'POST',
       url: '/api/ExecBaselineRun',
-      onSuccess: trackBaselineRun,
+      ...baselineRunTracking,
       icon: <CippIcons.PlayArrow />,
       color: 'success',
       // One request per tenant: the backend refuses a second CA deploy for a tenant while one runs.
@@ -1148,7 +1162,7 @@ const Page = () => {
       condition: (row) =>
         !isManualTaskRow(row) &&
         !['Conflict', 'Accepted', 'Partially Accepted', 'Denied - Delete Pending'].includes(row.status),
-      hideCondition: (row) => isManualTaskRow(row),
+      hideCondition: (row) => isManualTaskRow(row) || !canRemediate(row.standardName),
     },
     {
       label: 'Accept Deviation',
@@ -1200,7 +1214,9 @@ const Page = () => {
       relatedQueryKeys,
       condition: (row) =>
         ['Drift', 'Partially Accepted'].includes(row.status) && !isManualTaskRow(row),
-      hideCondition: (row) => isManualTaskRow(row),
+      hideCondition: (row) =>
+        isManualTaskRow(row) ||
+        (!canRemediate(row.standardName) && !supportsPathDeletion(row.standardName)),
     },
     {
       label: 'Undo Accept/Deny',
@@ -1296,7 +1312,7 @@ const Page = () => {
       label: 'Deploy To All Tenants',
       type: 'POST',
       url: '/api/ExecBaselineRun',
-      onSuccess: trackBaselineRun,
+      ...baselineRunTracking,
       icon: <CippIcons.PlayArrow />,
       color: 'success',
       data: {
@@ -1309,7 +1325,7 @@ const Page = () => {
       multiPost: false,
       relatedQueryKeys,
       // Manual tasks have nothing to deploy - operators complete them instead.
-      hideCondition: (row) => isManualTaskRow(row),
+      hideCondition: (row) => isManualTaskRow(row) || !canRemediate(row.standardName),
     },
     {
       label: 'Mark Task Complete (All Tenants)',
@@ -1332,7 +1348,7 @@ const Page = () => {
       label: 'Compare All Tenants',
       type: 'POST',
       url: '/api/ExecBaselineRun',
-      onSuccess: trackBaselineRun,
+      ...baselineRunTracking,
       icon: <CippIcons.Compare />,
       color: 'info',
       data: {
@@ -1630,6 +1646,7 @@ const Page = () => {
                         }
                       />
                     </Tooltip>
+                    {manualOnlyBaselines.has(tier.templateName) && manualOnlyChip}
                     {tier.alertOnRemediate && (
                       <Tooltip title="An alert fires whenever auto-remediation corrects this standard">
                         <Chip
@@ -2327,7 +2344,7 @@ const Page = () => {
       label: 'Run Baseline Now',
       type: 'POST',
       url: '/api/ExecBaselineRun',
-      onSuccess: trackBaselineRun,
+      ...baselineRunTracking,
       icon: <CippIcons.PlayArrow />,
       color: 'info',
       data: { mode: '!run', templateId: 'GUID' },
@@ -2405,6 +2422,10 @@ const Page = () => {
               value: (row.assignedTenants ?? []).join(', '),
             },
             { label: 'Remediation', value: row.remediationPosture },
+            {
+              label: 'Scheduled Runs',
+              value: row.disableScheduledRuns ? 'Off - runs only when started manually' : 'On',
+            },
           ])}
           <Stack spacing={1.5} sx={{ p: 2 }}>
             <Typography
@@ -2781,6 +2802,7 @@ const Page = () => {
                       label="Final stage"
                     />
                   )}
+                  {manualOnlyBaselines.has(state.templateId) && manualOnlyChip}
                   {state.manualAdvance && (
                     <Tooltip title="The next stage requires manual approval">
                       <Chip
@@ -3783,7 +3805,7 @@ const Page = () => {
               title="Run All Assigned Baselines"
               api={{
                 url: '/api/ExecBaselineRun',
-                onSuccess: trackBaselineRun,
+                ...baselineRunTracking,
                 type: 'POST',
                 data: { mode: '!run', tenantFilter: 'tenantFilter' },
                 confirmText:
@@ -3937,6 +3959,7 @@ const Page = () => {
               'stageNames',
               'assignedTenants',
               'remediationPosture',
+              'disableScheduledRuns',
               'updatedAt',
             ]
           : [
