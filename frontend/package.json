@@ -156,6 +156,8 @@
     "@mdx-js/react": "npm:@unabandoned/mdx-react@^4.0.0",
     "color-convert": "npm:@unabandoned/color-convert@^3.3.0",
     "readable-stream": "npm:@unabandoned/readable-stream@^4.9.0",
-    "string_decoder": "npm:@unabandoned/string_decoder@^1.4.4"
+    "string_decoder": "npm:@unabandoned/string_decoder@^1.4.4",
+    "debug": "npm:@unabandoned/debug@^5.0.0",
+    "mime-types": "npm:@unabandoned/mime-types@^4.0.0"
   }
 }
