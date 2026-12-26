@@ -76,6 +76,7 @@ export const CippSettingsSideBar = (props) => {
         RemoveManager: formValues.offboardingDefaults?.RemoveManager,
         HideFromGAL: formValues.offboardingDefaults?.HideFromGAL,
         RemoveLicenses: formValues.offboardingDefaults?.RemoveLicenses,
+        SherwebDecrease: formValues.offboardingDefaults?.SherwebDecrease,
         removeCalendarInvites: formValues.offboardingDefaults?.removeCalendarInvites,
         RevokeSessions: formValues.offboardingDefaults?.RevokeSessions,
         removePermissions: formValues.offboardingDefaults?.removePermissions,

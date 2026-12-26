@@ -102,6 +102,16 @@ Describe 'Add-CIPPSherwebLicenseDecrease' {
         Should -Invoke Write-LogMessage -ParameterFilter { $sev -eq 'Warning' -and $message -like '*Skipped Sherweb decrease for Visio Plan 2:*' } -Times 1 -Exactly
     }
 
+    It 'skips without calling Sherweb when the integration is not enabled' {
+        Mock Get-CIPPAzDataTableEntity { [pscustomobject]@{ config = '{"Sherweb":{"Enabled":false}}' } }
+        $Result = @(Add-CIPPSherwebLicenseDecrease -TenantFilter 'contoso.com' -UserID 'user-id-1' -Username 'pat@contoso.com')
+
+        $Result | Should -Be @('Skipped Sherweb licence decreases for pat@contoso.com: the Sherweb integration is not enabled.')
+        Should -Invoke Get-SherwebCurrentSubscription -Times 0 -Exactly
+        Should -Invoke Add-SherwebScheduledLicenseRemoval -Times 0 -Exactly
+        Should -Invoke Write-LogMessage -ParameterFilter { $sev -eq 'Warning' } -Times 1 -Exactly
+    }
+
     It 'does not decrease a kept licence' {
         $null = Add-CIPPSherwebLicenseDecrease -TenantFilter 'contoso.com' -UserID 'user-id-1' -Username 'pat@contoso.com' -KeepLicenses @($script:E3)
 
