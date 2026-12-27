@@ -23,8 +23,8 @@ BeforeAll {
     if ($script:BooleanActions.Count -lt 15 -or $script:CollectionActions.Count -lt 3) { throw 'Could not read the action lists from Test-CIPPOffboardingRequest' }
 
     # Per-run choices that are not saved as defaults.
-    $script:DefaultKeys = @($script:BooleanActions | Where-Object { $_ -notin @('disableForwarding') })
-    # Non-action inputs the job and the defaults also carry. SherwebDecrease only modifies RemoveLicenses and is per-run.
+    $script:DefaultKeys = @($script:BooleanActions | Where-Object { $_ -notin @('disableForwarding') }) + 'SherwebDecrease'
+    # Non-action inputs the job and the defaults also carry. SherwebDecrease only modifies RemoveLicenses.
     $script:Companions = @('KeepCopy', 'NewGroupOwner', 'OOO', 'forward', 'OneDriveCopyLibrary', 'SherwebDecrease')
 
     $script:Job = & $Read 'backend/Modules/CIPPCore/Public/Invoke-CIPPOffboardingJob.ps1'

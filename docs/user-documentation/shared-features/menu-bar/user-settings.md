@@ -49,6 +49,7 @@ A label on the card indicates which defaults are currently in effect: **Using Te
 | Remove manager | Clears the user's manager, so they drop out of the organisational chart in Teams and Outlook. |
 | Hide from Global Address List                 | Hides the user's mailbox from the address list.                        |
 | Remove Licenses                               | Removes all licences assigned to the user.                             |
+| Decrease the removed licences in Sherweb      | Schedules a decrease of one in Sherweb for each licence removed, just after the subscription next renews. Shown when the Sherweb integration is enabled, and only applies when **Remove Licenses** is also on. |
 | Cancel all calendar invites                   | Cancels the meetings the user has organised.                           |
 | Revoke all sessions                           | Signs the user out of all active sessions.                             |
 | Remove users mailbox permissions              | Removes the permissions the user holds on other mailboxes.             |

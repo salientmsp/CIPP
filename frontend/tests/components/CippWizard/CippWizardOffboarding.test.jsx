@@ -197,6 +197,43 @@ describe('CippWizardOffboarding', () => {
     expect(screen.getByText('Using User Defaults')).toBeInTheDocument()
   })
 
+  describe('Sherweb decrease default', () => {
+    const label = 'Decrease the removed licences in Sherweb'
+    const render = (config, defaults) => {
+      ApiGetCall.mockImplementation(({ url }) =>
+        url === '/api/ListExtensionsConfig' && config
+          ? { isSuccess: true, isFetching: false, data: config, refetch: vi.fn() }
+          : { isSuccess: false, isFetching: false, data: undefined, refetch: vi.fn() },
+      )
+      renderWithProviders(
+        <Harness
+          defaultValues={{
+            tenantFilter: { value: 'contoso.com', addedFields: { offboardingDefaults: defaults } },
+            user: [{ value: 'user-guid-2' }],
+          }}
+        />,
+      )
+    }
+
+    it('is applied from the tenant defaults when Sherweb is enabled', async () => {
+      render({ Sherweb: { Enabled: true } }, { RemoveLicenses: true, SherwebDecrease: true })
+      expect(await screen.findByLabelText(label)).toBeChecked()
+      expect(formApi.getValues('SherwebDecrease')).toBe(true)
+    })
+
+    it('is turned off when Sherweb is disabled', async () => {
+      render({ Sherweb: { Enabled: false } }, { RemoveLicenses: true, SherwebDecrease: true })
+      await waitFor(() => expect(formApi.getValues('SherwebDecrease')).toBe(false))
+      expect(formApi.getValues('RemoveLicenses')).toBe(true)
+      expect(screen.queryByLabelText(label)).not.toBeInTheDocument()
+    })
+
+    it('stays visible when the integration settings cannot be read', async () => {
+      render(null, { RemoveLicenses: true, SherwebDecrease: true })
+      expect(await screen.findByLabelText(label)).toBeChecked()
+    })
+  })
+
   describe('shared mailbox license warning', () => {
     const GB = 1024 ** 3
     const mailboxes = [
